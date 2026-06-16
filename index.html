@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>View Transition Gallery · Cloudinary</title>
+    <link rel="stylesheet" href="/src/styles/gallery.css" />
+    <link rel="stylesheet" href="/src/styles/transitions.css" />
+    <link rel="stylesheet" href="/src/styles/game.css" />
+  </head>
+  <body>
+    <!-- =====================================================================
+         Welcome / How-to-Play dialog
+         Shown on first visit; re-open via the ? button in the HUD.
+         ===================================================================== -->
+    <dialog
+      id="welcome-dialog"
+      class="welcome-dialog"
+      aria-label="How to play"
+      aria-modal="true"
+    >
+      <div class="welcome-dialog__inner">
+        <div class="welcome-dialog__header">
+          <div class="welcome-dialog__logo" aria-hidden="true">📸</div>
+          <h2 class="welcome-dialog__title">How to Play</h2>
+          <p class="welcome-dialog__subtitle">Explore · Score · Achieve</p>
+        </div>
+
+        <section class="welcome-section">
+          <h3 class="welcome-section__heading">Controls</h3>
+          <ul class="welcome-list">
+            <li>
+              <span class="welcome-list__icon" aria-hidden="true">🖱</span>
+              <span><kbd>Click</kbd> a photo to open it in the lightbox</span>
+            </li>
+            <li>
+              <span class="welcome-list__icon" aria-hidden="true">⬅️➡️</span>
+              <span><kbd>←</kbd> <kbd>→</kbd> or the arrow buttons to navigate</span>
+            </li>
+            <li>
+              <span class="welcome-list__icon" aria-hidden="true">🎨</span>
+              <span>Hit <strong>Effects</strong> (top-left) to apply Cloudinary transformations live</span>
+            </li>
+            <li>
+              <span class="welcome-list__icon" aria-hidden="true">🧩</span>
+              <span>Click <strong>Mosaic</strong> in the HUD to build a 4-photo collage via a single Cloudinary URL</span>
+            </li>
+            <li>
+              <span class="welcome-list__icon" aria-hidden="true">⎋</span>
+              <span><kbd>Esc</kbd> or click the backdrop to close</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="welcome-section">
+          <h3 class="welcome-section__heading">Scoring</h3>
+          <ul class="welcome-list">
+            <li>
+              <span class="welcome-list__icon" aria-hidden="true">🆕</span>
+              <span>Open a <strong>new</strong> photo → <strong class="score-highlight">+10 pts × combo</strong></span>
+            </li>
+            <li>
+              <span class="welcome-list__icon" aria-hidden="true">🔄</span>
+              <span>Revisit a seen photo → <strong class="score-highlight">+2 pts</strong></span>
+            </li>
+            <li>
+              <span class="welcome-list__icon" aria-hidden="true">⚡</span>
+              <span>Navigate quickly → <strong class="score-highlight">+5 pts × combo</strong></span>
+            </li>
+            <li>
+              <span class="welcome-list__icon" aria-hidden="true">🎨</span>
+              <span>Apply an <strong>effect</strong> (first time per effect) → <strong class="score-highlight">+15 pts</strong></span>
+            </li>
+            <li>
+              <span class="welcome-list__icon" aria-hidden="true">🧩</span>
+              <span>Create a <strong>mosaic</strong> → <strong class="score-highlight">+50 pts</strong></span>
+            </li>
+          </ul>
+          <p class="welcome-tip">
+            💡 Navigate between photos within 3 seconds to build your combo multiplier (up to ×5)!
+          </p>
+        </section>
+
+        <section class="welcome-section">
+          <h3 class="welcome-section__heading">Achievements</h3>
+          <ul class="welcome-achievements">
+            <li>
+              <span class="welcome-achievements__icon" aria-hidden="true">👁️</span>
+              <div><strong>First Look</strong><span>Open any photo</span></div>
+            </li>
+            <li>
+              <span class="welcome-achievements__icon" aria-hidden="true">⚡</span>
+              <div><strong>Speed Demon</strong><span>Build a ×3 combo</span></div>
+            </li>
+            <li>
+              <span class="welcome-achievements__icon" aria-hidden="true">🌟</span>
+              <div><strong>Collector</strong><span>Collect 6 photos</span></div>
+            </li>
+            <li>
+              <span class="welcome-achievements__icon" aria-hidden="true">🏆</span>
+              <div><strong>Completionist</strong><span>Collect all 12 photos</span></div>
+            </li>
+            <li>
+              <span class="welcome-achievements__icon" aria-hidden="true">👑</span>
+              <div><strong>Combo King</strong><span>Hit ×5 combo</span></div>
+            </li>
+            <li>
+              <span class="welcome-achievements__icon" aria-hidden="true">🎨</span>
+              <div><strong>Effect Explorer</strong><span>Try 5 effects</span></div>
+            </li>
+            <li>
+              <span class="welcome-achievements__icon" aria-hidden="true">🖼️</span>
+              <div><strong>Mosaic Master</strong><span>Build your first mosaic</span></div>
+            </li>
+            <li>
+              <span class="welcome-achievements__icon" aria-hidden="true">💯</span>
+              <div><strong>High Scorer</strong><span>Reach 300 points</span></div>
+            </li>
+          </ul>
+        </section>
+
+        <button class="welcome-dialog__cta" id="welcome-start">Let's Play! 🚀</button>
+
+        <p class="welcome-dialog__powered">
+          Powered by
+          <a href="https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API" target="_blank" rel="noopener">View Transition API</a>
+          &amp;
+          <a href="https://cloudinary.com" target="_blank" rel="noopener">Cloudinary</a>
+        </p>
+      </div>
+    </dialog>
+
+    <!-- =====================================================================
+         Achievement toast — slides in from top, queued by game engine.
+         Click to dismiss early; a progress bar drains over 6 s.
+         ===================================================================== -->
+    <div
+      class="achievement-toast"
+      id="achievement-toast"
+      hidden
+      role="status"
+      aria-live="assertive"
+      aria-atomic="true"
+    >
+      <span class="achievement-toast__icon" id="achievement-icon" aria-hidden="true"></span>
+      <div class="achievement-toast__body">
+        <span class="achievement-toast__label">Achievement Unlocked!</span>
+        <span class="achievement-toast__name" id="achievement-name"></span>
+      </div>
+      <!-- Progress bar drains via JS inline transition -->
+      <div class="toast-progress" id="toast-progress"></div>
+    </div>
+
+    <!-- =====================================================================
+         Site header
+         ===================================================================== -->
+    <header class="site-header">
+      <h1 class="site-header__title">Photography Gallery</h1>
+      <p class="site-header__subtitle">
+        Buttery-smooth transitions ·
+        <a href="https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API" target="_blank" rel="noopener">View Transition API</a>
+        &amp;
+        <a href="https://cloudinary.com" target="_blank" rel="noopener">Cloudinary</a>
+      </p>
+    </header>
+
+    <!-- =====================================================================
+         HUD (heads-up display) — score, collected, combo, mosaic, help
+         ===================================================================== -->
+    <div class="hud" role="region" aria-label="Game stats">
+      <div class="hud__widget">
+        <span class="hud__label">Score</span>
+        <span class="hud__score-value" id="score-value" aria-live="polite">0</span>
+      </div>
+
+      <div class="hud__divider" aria-hidden="true"></div>
+
+      <div class="hud__widget">
+        <span class="hud__label">Collected</span>
+        <span class="hud__progress-value">
+          <span id="collected-count" aria-live="polite">0</span
+          ><span class="hud__progress-total" id="total-count">/12</span>
+        </span>
+      </div>
+
+      <div class="hud__divider" aria-hidden="true"></div>
+
+      <div class="hud__combo" id="combo-hud" aria-live="polite" aria-label="Combo multiplier">
+        <span class="hud__combo-label">Combo</span>
+        <span class="hud__combo-multiplier" id="combo-multiplier">×1</span>
+      </div>
+
+      <div class="hud__divider" aria-hidden="true"></div>
+
+      <!-- Mosaic Builder launcher -->
+      <button class="hud__mosaic-btn" id="mosaic-btn" aria-label="Open Mosaic Builder">
+        🧩 <span class="hud__mosaic-label">Mosaic</span>
+      </button>
+
+      <div class="hud__divider" aria-hidden="true"></div>
+
+      <button class="hud__help-btn" id="help-btn" aria-label="Show instructions">?</button>
+    </div>
+
+    <!-- Progress bar -->
+    <div
+      class="hud__progress-bar-track"
+      role="progressbar"
+      aria-label="Photo collection progress"
+      aria-valuemin="0"
+      aria-valuemax="12"
+      aria-valuenow="0"
+      id="progress-bar-track"
+    >
+      <div class="hud__progress-bar-fill" id="progress-bar"></div>
+    </div>
+
+    <!-- =====================================================================
+         Gallery grid — thumbnails are rendered by gallery.ts
+         ===================================================================== -->
+    <main>
+      <section id="gallery" class="gallery" aria-label="Photo gallery"></section>
+    </main>
+
+    <!-- =====================================================================
+         Lightbox — native <dialog> element.
+         Effects Lab panel slides up from the bottom.
+         ===================================================================== -->
+    <dialog
+      id="lightbox"
+      class="lightbox"
+      aria-label="Photo lightbox"
+      aria-modal="true"
+    >
+      <!-- Effects Lab toggle (top-left) -->
+      <button
+        id="effects-toggle"
+        class="lightbox__effects-btn"
+        aria-label="Toggle Effects Lab"
+        aria-expanded="false"
+      >
+        🎨 Effects
+      </button>
+
+      <!-- Close button (top-right) -->
+      <button class="lightbox__close" aria-label="Close lightbox">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+
+      <!-- Previous photo -->
+      <button class="lightbox__nav lightbox__prev" aria-label="Previous photo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+
+      <!-- Photo -->
+      <figure class="lightbox__figure">
+        <img class="lightbox__img" src="" alt="" />
+        <figcaption class="lightbox__caption"></figcaption>
+      </figure>
+
+      <!-- Next photo -->
+      <button class="lightbox__nav lightbox__next" aria-label="Next photo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+
+      <!-- Effects Lab panel — slides up from bottom when .is-open -->
+      <div id="effects-panel" class="effects-panel" aria-label="Effects Lab">
+        <div class="effects-panel__header">
+          <span class="effects-panel__title">✨ Cloudinary Effects Lab</span>
+          <span class="effects-panel__subtitle">Real-time image transformations</span>
+        </div>
+        <!-- Effect buttons populated by effects.ts -->
+        <div id="effects-strip" class="effects-strip" role="group" aria-label="Available effects"></div>
+        <!-- Shows the raw Cloudinary transform string -->
+        <div id="effects-code" class="effects-code" aria-live="polite"></div>
+      </div>
+    </dialog>
+
+    <!-- =====================================================================
+         Mosaic Builder — full-screen overlay.
+         Opened/closed via circle-expand View Transition.
+         ===================================================================== -->
+    <div
+      id="mosaic-builder"
+      class="mosaic-builder"
+      hidden
+      role="dialog"
+      aria-label="Mosaic Builder"
+      aria-modal="true"
+    >
+      <div class="mosaic-builder__inner">
+        <div class="mosaic-builder__header">
+          <div>
+            <h2 class="mosaic-builder__title">🧩 Mosaic Builder</h2>
+            <p class="mosaic-builder__subtitle">
+              Drag or tap collected photos into the four slots, then hit
+              <strong>Create Mosaic!</strong> — Cloudinary composites them
+              into a single image with <em>one URL</em>.
+            </p>
+          </div>
+          <button id="mosaic-close" class="mosaic-builder__close" aria-label="Close Mosaic Builder">✕</button>
+        </div>
+
+        <!-- 2 × 2 drop slots -->
+        <div class="mosaic-grid" aria-label="Mosaic slots">
+          <div class="mosaic-slot" data-slot="0" role="region" aria-label="Slot 1 — drop here"></div>
+          <div class="mosaic-slot" data-slot="1" role="region" aria-label="Slot 2 — drop here"></div>
+          <div class="mosaic-slot" data-slot="2" role="region" aria-label="Slot 3 — drop here"></div>
+          <div class="mosaic-slot" data-slot="3" role="region" aria-label="Slot 4 — drop here"></div>
+        </div>
+
+        <!-- Source strip — collected photos -->
+        <p class="mosaic-sources-hint">
+          📋 Your collected photos — <strong>drag</strong> (desktop) or <strong>tap</strong> (mobile) to add to a slot. Locked photos must be opened in the gallery first.
+        </p>
+        <div id="mosaic-sources" class="mosaic-sources" aria-label="Available photos"></div>
+
+        <!-- Live Cloudinary URL preview -->
+        <div id="mosaic-url-display" class="mosaic-url-display" aria-live="polite">
+          Fill all 4 slots to preview the Cloudinary mosaic URL
+        </div>
+
+        <!-- Create button -->
+        <button id="mosaic-create" class="mosaic-create-btn" disabled>
+          ✨ Create Mosaic!
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         Mosaic Result dialog — shows the generated Cloudinary image.
+         ===================================================================== -->
+    <dialog
+      id="mosaic-result"
+      class="mosaic-result-dialog"
+      aria-label="Your mosaic"
+      aria-modal="true"
+    >
+      <div class="mosaic-result__inner">
+        <button id="mosaic-result-close" class="mosaic-result__close" aria-label="Close">✕</button>
+        <h3 class="mosaic-result__title">🎉 Your Cloudinary Mosaic!</h3>
+        <img
+          id="mosaic-result-img"
+          src=""
+          alt="Your Cloudinary mosaic"
+          class="mosaic-result__img"
+        />
+        <div class="mosaic-result__url-section">
+          <p class="mosaic-result__url-label">📋 Single Cloudinary Overlay URL</p>
+          <code id="mosaic-result-url" class="mosaic-result__url"></code>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+    <script type="module">
+      document.getElementById('help-btn')?.addEventListener('click', () => {
+        document.getElementById('welcome-dialog')?.showModal();
+      });
+    </script>
+  </body>
+</html>

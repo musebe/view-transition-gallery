@@ -1,0 +1,574 @@
+/* ==========================================================================
+   Gallery — layout, thumbnail cards, lightbox, and Effects Lab styles
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Design tokens
+   -------------------------------------------------------------------------- */
+
+:root {
+  --color-bg:            #0d0d10;
+  --color-surface:       #18181c;
+  --color-surface-hover: #242428;
+  --color-border:        rgba(255, 255, 255, 0.06);
+  --color-text:          #e8e8ec;
+  --color-text-muted:    #888;
+  --color-accent:        #7c6dfa;
+  --color-gold:          #f5c518;
+  --color-gold-dim:      rgba(245, 197, 24, 0.2);
+
+  --radius:     0.5rem;
+  --radius-lg:  1rem;
+  --gap:        0.875rem;
+
+  --easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --easing-out:    cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+html {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100dvh;
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Site header
+   -------------------------------------------------------------------------- */
+
+.site-header {
+  padding: 2rem 1.5rem 0.5rem;
+  text-align: center;
+}
+
+.site-header__title {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, #fff 40%, var(--color-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.site-header__subtitle {
+  margin-top: 0.4rem;
+  color: var(--color-text-muted);
+  font-size: clamp(0.75rem, 2vw, 0.9rem);
+}
+
+/* --------------------------------------------------------------------------
+   Gallery grid
+   -------------------------------------------------------------------------- */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: var(--gap);
+  padding: 1rem 1.25rem 4rem;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+@media (max-width: 480px) {
+  .gallery {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+    padding: 0.75rem 0.75rem 3rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Thumbnail card
+   -------------------------------------------------------------------------- */
+
+.gallery__item {
+  position: relative;
+  cursor: pointer;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--color-surface);
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--color-border);
+  transition:
+    transform 220ms var(--easing-out),
+    box-shadow 220ms var(--easing-out),
+    border-color 220ms ease;
+}
+
+.gallery__item:hover {
+  transform: translateY(-3px) scale(1.015);
+  box-shadow:
+    0 0 0 1px rgba(124, 109, 250, 0.25),
+    0 12px 40px rgba(0, 0, 0, 0.5);
+  border-color: rgba(124, 109, 250, 0.3);
+}
+
+.gallery__item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.gallery__item.is-collected {
+  border-color: var(--color-gold-dim);
+}
+
+.gallery__item.is-collected:hover {
+  border-color: rgba(245, 197, 24, 0.5);
+  box-shadow:
+    0 0 0 1px rgba(245, 197, 24, 0.3),
+    0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* --------------------------------------------------------------------------
+   Thumbnail image
+   -------------------------------------------------------------------------- */
+
+.gallery__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 400ms var(--easing-out);
+  background: var(--color-surface);
+  color: transparent;
+  font-size: 0;
+}
+
+.gallery__item:hover .gallery__img {
+  transform: scale(1.06);
+}
+
+/* --------------------------------------------------------------------------
+   Thumbnail caption (slides up on hover)
+   -------------------------------------------------------------------------- */
+
+.gallery__caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 2rem 0.875rem 0.75rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.3;
+  translate: 0 100%;
+  transition: translate 280ms var(--easing-out);
+}
+
+.gallery__item:hover .gallery__caption,
+.gallery__item:focus-visible .gallery__caption {
+  translate: 0 0;
+}
+
+/* --------------------------------------------------------------------------
+   Collected badge (gold star, top-right corner)
+   -------------------------------------------------------------------------- */
+
+.gallery__collected-badge {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  width: 24px;
+  height: 24px;
+  background: var(--color-gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  scale: 0;
+  transition:
+    opacity 250ms ease,
+    scale 350ms var(--easing-spring);
+}
+
+.gallery__item.is-collected .gallery__collected-badge {
+  opacity: 1;
+  scale: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Lightbox <dialog>
+   --------------------------------------------------------------------------
+   IMPORTANT: Do NOT add `display` to the base `.lightbox` rule.
+   The browser UA sets `display: none` on a closed <dialog>; overriding it
+   would make child elements (nav buttons, effects panel) visible when closed.
+   -------------------------------------------------------------------------- */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border: none;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  /* display intentionally omitted */
+}
+
+.lightbox[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox::backdrop {
+  background: rgba(7, 7, 10, 0.93);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity 350ms ease;
+  opacity: 1;
+}
+
+@starting-style {
+  .lightbox::backdrop {
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Lightbox figure (image + caption)
+   -------------------------------------------------------------------------- */
+
+.lightbox__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: min(92vw, 1200px);
+  max-height: 92dvh;
+  gap: 0.875rem;
+  padding: 0 4rem;
+  /* Extra bottom padding so the Effects Panel doesn't overlap the image */
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .lightbox__figure {
+    padding: 0 0.5rem;
+    max-width: 100vw;
+    max-height: 72dvh;
+  }
+}
+
+.lightbox__img {
+  max-width: 100%;
+  max-height: 70dvh;
+  object-fit: contain;
+  border-radius: var(--radius);
+  display: block;
+}
+
+@media (max-width: 600px) {
+  .lightbox__img {
+    max-height: 58dvh;
+    border-radius: 0.25rem;
+  }
+}
+
+.lightbox__caption {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.lightbox__credit {
+  display: block;
+  font-size: 0.75rem;
+  margin-top: 0.2rem;
+  opacity: 0.55;
+}
+
+/* --------------------------------------------------------------------------
+   Lightbox controls — close button (top-right)
+   -------------------------------------------------------------------------- */
+
+.lightbox__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #fff;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.lightbox__close:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* --------------------------------------------------------------------------
+   Effects Lab toggle button (top-left)
+   -------------------------------------------------------------------------- */
+
+.lightbox__effects-btn {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 2rem;
+  padding: 0.45rem 1rem;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+  white-space: nowrap;
+}
+
+.lightbox__effects-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.lightbox__effects-btn.is-active {
+  background: rgba(124, 109, 250, 0.25);
+  border-color: var(--color-accent);
+  color: #c4b8ff;
+}
+
+/* --------------------------------------------------------------------------
+   Lightbox controls — prev / next navigation
+   -------------------------------------------------------------------------- */
+
+.lightbox__nav {
+  position: absolute;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #fff;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.lightbox__nav:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.lightbox__nav:disabled {
+  opacity: 0.2;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.lightbox__prev {
+  left: 1rem;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.lightbox__next {
+  right: 1rem;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+@media (max-width: 600px) {
+  .lightbox__prev,
+  .lightbox__next {
+    top: auto;
+    translate: none;
+    bottom: 4.5rem; /* above Effects Panel */
+    width: 52px;
+    height: 52px;
+  }
+
+  .lightbox__prev { left: calc(50% - 60px); }
+  .lightbox__next { left: calc(50% + 8px); }
+}
+
+/* --------------------------------------------------------------------------
+   Effects Lab panel (slides up from bottom of lightbox)
+   -------------------------------------------------------------------------- */
+
+.effects-panel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  background: rgba(5, 5, 8, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.875rem 1rem 1.25rem;
+  transform: translateY(100%);
+  transition: transform 340ms var(--easing-out);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.effects-panel.is-open {
+  transform: translateY(0);
+}
+
+.effects-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.effects-panel__title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: 0.04em;
+}
+
+.effects-panel__subtitle {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   Effect button strip (horizontal scroll)
+   -------------------------------------------------------------------------- */
+
+.effects-strip {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.25rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.effect-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.35rem 0.45rem;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  min-width: 74px;
+}
+
+.effect-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.effect-btn.is-active {
+  border-color: var(--color-accent);
+  background: rgba(124, 109, 250, 0.18);
+}
+
+.effect-btn__thumb {
+  width: 64px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 0.25rem;
+  display: block;
+  background: var(--color-surface);
+}
+
+.effect-btn__label {
+  font-size: 0.63rem;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.effect-btn.is-active .effect-btn__label {
+  color: var(--color-accent);
+}
+
+/* Cloudinary transform code display */
+.effects-code {
+  font-family: 'Courier New', monospace;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 0.375rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow-x: auto;
+  white-space: nowrap;
+  scrollbar-width: none;
+}
+
+/* --------------------------------------------------------------------------
+   Reduced-motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery__item,
+  .gallery__img,
+  .gallery__caption,
+  .gallery__collected-badge,
+  .effects-panel,
+  .effect-btn {
+    transition: none;
+  }
+}
